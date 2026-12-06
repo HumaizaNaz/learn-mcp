@@ -1,0 +1,11 @@
+{
+	"name": "stockroom-step-02",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-06",
+	"kv_namespaces": [
+		{
+			"binding": "NOTES",
+			"id": "94f0f7f4f7e349b5bf3a102f885b36a8"
+		}
+	]
+}

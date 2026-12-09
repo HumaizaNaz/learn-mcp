@@ -1,0 +1,14 @@
+{
+	"name": "learn-mcp-step-04",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-04",
+	"vars": { "AUTH_BASE_URL": "https://learn-mcp-step-04.humaiza-mcp.workers.dev" },
+	"ratelimits": [{ "name": "AUTH_RATE_LIMIT", "namespace_id": "4100401", "simple": { "limit": 30, "period": 60 } }],
+	"d1_databases": [{ "binding": "AUTH_DB", "database_name": "step04-auth", "database_id": "583dc123-ff26-4b08-bd39-00d1158a98cb" }],
+	"kv_namespaces": [
+		{
+			"binding": "NOTES",
+			"id": "aaa268965d5043fa8a629b286373e269"
+		}
+	]
+}

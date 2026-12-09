@@ -1,0 +1,97 @@
+import { env } from "cloudflare:test";
+import { beforeAll, describe, expect, it } from "vitest";
+import { getMigrations } from "better-auth/db/migration";
+import { createAuth } from "../src/auth";
+import { createCandidateApp } from "../src/candidate-app";
+
+describe("OAuth flow", () => {
+  beforeAll(async () => {
+    const auth = createAuth(env.AUTH_DB, "http://localhost:8787", "local-test-only-secret-not-for-production-123456789");
+    await (await getMigrations(auth.options)).runMigrations();
+  });
+  it("provides signed sign-in and company selection steps for a new user", async () => {
+    const base = "http://localhost:8787";
+    const secret = "local-test-only-secret-not-for-production-123456789";
+    const app = createCandidateApp(env.AUTH_DB, base, secret);
+    const send = (path: string, init: RequestInit = {}) => app(new Request(`${base}${path}`, init));
+    const post = (path: string, body: unknown, cookie = "") => send(path, { method: "POST", headers: { "content-type": "application/json", origin: base, ...(cookie ? { cookie } : {}) }, body: JSON.stringify(body) });
+    const registered = await post("/api/auth/oauth2/register", { client_name: "Test client", redirect_uris: ["http://127.0.0.1:4321/callback"], token_endpoint_auth_method: "none", grant_types: ["authorization_code"], response_types: ["code"] });
+    const registrationText = await registered.text();
+    expect(registered.status, registrationText).toBe(201);
+    const client = JSON.parse(registrationText);
+    const verifier = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~";
+    const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+    const challenge = btoa(String.fromCharCode(...hash)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    const params = new URLSearchParams({ response_type: "code", client_id: client.client_id, redirect_uri: "http://127.0.0.1:4321/callback", scope: "openid profile", state: "test", code_challenge: challenge, code_challenge_method: "S256", resource: `${base}/mcp` });
+    const authorize = await send(`/api/auth/oauth2/authorize?${params}`, { redirect: "manual" });
+    expect(authorize.status, await authorize.clone().text()).toBe(302);
+    const login = new URL(authorize.headers.get("location")!, base);
+    expect(login.pathname).toBe("/sign-in");
+    expect((await send(login.pathname + login.search)).status).toBe(200);
+    const signup = await post("/api/auth/sign-up/email", { name: "New User", email: "newuser@example.test", password: "testing-password-123", oauth_query: login.search.slice(1) });
+    const cookies = signup.headers.getSetCookie().map((value) => value.split(";")[0]).join("; ");
+    const signupText = await signup.text();
+    expect(signup.ok, signupText).toBe(true);
+    const next = JSON.parse(signupText);
+    expect(next.url, signupText).toBeTruthy();
+    const companyPage = new URL(next.url, base);
+    expect(companyPage.pathname).toBe("/choose-company");
+    expect((await send(companyPage.pathname + companyPage.search, { headers: { cookie: cookies } })).status).toBe(200);
+    const companyResponse = await post("/api/auth/organization/create", { name: "Personal company", slug: "personal-test-user" }, cookies);
+    const companyText = await companyResponse.text();
+    expect(companyResponse.ok, companyText).toBe(true);
+    const company = JSON.parse(companyText);
+    const activeResponse = await post("/api/auth/organization/set-active", { organizationId: company.id }, cookies);
+    expect(activeResponse.ok, await activeResponse.clone().text()).toBe(true);
+    const continuation = await post("/api/auth/oauth2/continue", { postLogin: true, oauth_query: companyPage.search.slice(1) }, cookies);
+    const continuationText = await continuation.text();
+    expect(continuation.ok, continuationText).toBe(true);
+    const consentPage = new URL(JSON.parse(continuationText).url, base);
+    expect(consentPage.pathname).toBe("/consent");
+    const consentResponse = await send(consentPage.pathname + consentPage.search, { headers: { cookie: cookies } });
+    expect(consentResponse.status, await consentResponse.clone().text()).toBe(200);
+  }, 30000);
+
+  it("signs up, authorizes a client, and accesses the protected MCP endpoint", async () => {
+    const base = "http://localhost:8787";
+    const secret = "local-test-only-secret-not-for-production-123456789";
+    const app = createCandidateApp(env.AUTH_DB, base, secret);
+    const send = (path: string, init: RequestInit = {}) => app(new Request(`${base}${path}`, init));
+    const post = (path: string, body: unknown, cookie = "") => send(path, { method: "POST", headers: { "content-type": "application/json", origin: base, ...(cookie ? { cookie } : {}) }, body: JSON.stringify(body) });
+    const json = async (response: Response) => { const body = await response.text(); expect(response.ok, body).toBe(true); return JSON.parse(body); };
+    expect((await send("/sign-in?client_id=forged")).status).toBe(400);
+    expect((await send("/consent?client_id=forged")).status).toBe(400);
+
+    const registration = await json(await post("/api/auth/oauth2/register", { client_name: "Test client", redirect_uris: ["http://127.0.0.1:4321/callback"], token_endpoint_auth_method: "none", grant_types: ["authorization_code", "refresh_token"], response_types: ["code"] }));
+    const signup = await post("/api/auth/sign-up/email", { name: "Test User", email: "oauth@example.test", password: "testing-password-123" });
+    const cookies = signup.headers.getSetCookie().map((value) => value.split(";")[0]).join("; ");
+    await json(signup);
+    expect(cookies).not.toBe("");
+    const company = await json(await post("/api/auth/organization/create", { name: "Demo company", slug: "demo-company" }, cookies));
+    const verifier = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~";
+    const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+    const challenge = btoa(String.fromCharCode(...hash)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    const params = new URLSearchParams({ response_type: "code", client_id: registration.client_id, redirect_uri: "http://127.0.0.1:4321/callback", scope: "openid profile offline_access", state: "test-state", code_challenge: challenge, code_challenge_method: "S256", resource: `${base}/mcp` });
+    const authorize = await send(`/api/auth/oauth2/authorize?${params}`, { headers: { cookie: cookies }, redirect: "manual" });
+    expect(authorize.status, await authorize.clone().text()).toBe(302);
+    const location = new URL(authorize.headers.get("location")!, base);
+    expect(location.pathname).toBe("/consent");
+    const consent = await json(await post("/api/auth/oauth2/consent", { accept: true, oauth_query: location.search.slice(1) }, cookies));
+    const callback = new URL(consent.url);
+    const code = callback.searchParams.get("code");
+    expect(code).toBeTruthy();
+    const tokenBody = new URLSearchParams({ grant_type: "authorization_code", client_id: registration.client_id, code: code!, redirect_uri: "http://127.0.0.1:4321/callback", code_verifier: verifier, resource: `${base}/mcp` });
+    const token = await json(await send("/api/auth/oauth2/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded", origin: base }, body: tokenBody.toString() }));
+    expect(token.access_token).toBeTruthy();
+    const result = await send("/mcp", { method: "POST", headers: { host: "localhost", authorization: `Bearer ${token.access_token}`, "content-type": "application/json", accept: "application/json, text/event-stream" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} }) });
+    const body = await result.text();
+    expect(result.status, body).toBe(200);
+    expect(body).toContain("describe_schema");
+    const invalid = await send("/mcp", { method: "POST", headers: { authorization: "Bearer forged-token", "content-type": "application/json" }, body: "{}" });
+    expect(invalid.status).toBe(401);
+    await env.AUTH_DB.prepare('DELETE FROM member WHERE "organizationId" = ?').bind(company.id).run();
+    const removed = await send("/mcp", { method: "POST", headers: { authorization: `Bearer ${token.access_token}`, "content-type": "application/json" }, body: "{}" });
+    expect(removed.status).toBe(403);
+  }, 30000);
+
+});

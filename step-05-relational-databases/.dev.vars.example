@@ -1,0 +1,4 @@
+AUTH_BASE_URL="http://localhost:8787"
+AUTH_READY="false"
+BETTER_AUTH_SECRET="replace-with-a-long-random-secret"
+DATABASE_URL="replace-with-a-neon-pooled-connection-string"

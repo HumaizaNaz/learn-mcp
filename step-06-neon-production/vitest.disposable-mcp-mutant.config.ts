@@ -1,0 +1,3 @@
+import {defineConfig} from 'vitest/config';import {cloudflareTest} from '@cloudflare/vitest-plugin';
+if(process.env.MCP_ISOLATION_APPROVED!=='verified-disposable-branch'||!process.env.MCP_TEST_OWNER_URL||!process.env.MCP_TEST_CONNECTOR_URL)throw Error('Use guarded launcher');
+export default defineConfig({plugins:[cloudflareTest({config:false,main:'./src/index.ts',remoteBindings:false,miniflare:{compatibilityDate:'2026-12-04',d1Databases:{AUTH_DB:'disposable-mcp-matrix'},bindings:{HYPERDRIVE:{connectionString:process.env.MCP_TEST_CONNECTOR_URL},MCP_TEST_OWNER_URL:process.env.MCP_TEST_OWNER_URL}}})],test:{include:['test/disposable-mcp-mutant.integration.test.ts'],fileParallelism:false}});

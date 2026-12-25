@@ -1,0 +1,27 @@
+{
+	"name": "learn-mcp-step-06",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-04",
+	"vars": {
+		"AUTH_BASE_URL": "https://learn-mcp-step-06.humaiza-mcp.workers.dev",
+		"AUTH_READY": "true"
+	},
+	"hyperdrive": [{ "binding": "HYPERDRIVE", "id": "388d951f54f54e16be7ef02bdf443358", "remote": true }],
+	"ratelimits": [
+		{
+			"name": "AUTH_RATE_LIMIT",
+			"namespace_id": "4100601",
+			"simple": {
+				"limit": 30,
+				"period": 60
+			}
+		}
+	],
+	"d1_databases": [
+		{
+			"binding": "AUTH_DB",
+			"database_name": "step06-auth",
+			"database_id": "1bd60535-669f-46ca-b460-60f8e75cdc49"
+		}
+	]
+}

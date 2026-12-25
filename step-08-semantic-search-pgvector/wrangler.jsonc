@@ -1,0 +1,36 @@
+{
+	"name": "learn-mcp-step-08",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-04",
+	"vars": {
+		"AUTH_BASE_URL": "http://localhost:8787",
+		"AUTH_READY": "false"
+	},
+	"ai": {
+		"binding": "AI"
+	},
+	"hyperdrive": [
+		{ "binding": "HYPERDRIVE", "id": "0b578289f4184144a137935e527fd5c8" },
+		{ "binding": "HYPERDRIVE_ENTERPRISE", "id": "9ade04931b1a468282d3950ed7729178" }
+	],
+	"kv_namespaces": [
+		{ "binding": "COMPANY_SETTINGS", "id": "596c0966a9214b178e97f3f898e6792b" }
+	],
+	"ratelimits": [
+		{
+			"name": "AUTH_RATE_LIMIT",
+			"namespace_id": "4100801",
+			"simple": {
+				"limit": 30,
+				"period": 60
+			}
+		}
+	],
+	"d1_databases": [
+		{
+			"binding": "AUTH_DB",
+			"database_name": "step08-auth",
+			"database_id": "2b19e9df-445e-4a97-b185-2390eaa9aeb3"
+		}
+	]
+}

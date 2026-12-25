@@ -1,0 +1,13 @@
+-- Better Auth stores roles as comma-separated strings with optional surrounding whitespace.
+CREATE TRIGGER prevent_last_owner_delete BEFORE DELETE ON member
+WHEN EXISTS (SELECT 1 FROM organization WHERE id = OLD."organizationId")
+  AND EXISTS (WITH RECURSIVE roles(part, rest) AS (SELECT '', OLD.role || ',' UNION ALL SELECT trim(substr(rest, 1, instr(rest, ',') - 1), char(9,10,11,12,13,32,160,5760,8192,8193,8194,8195,8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288,65279)), substr(rest, instr(rest, ',') + 1) FROM roles WHERE rest <> '') SELECT 1 FROM roles WHERE part = 'owner')
+  AND NOT EXISTS (SELECT 1 FROM member m WHERE m."organizationId" = OLD."organizationId" AND m.id <> OLD.id AND EXISTS (WITH RECURSIVE roles(part, rest) AS (SELECT '', m.role || ',' UNION ALL SELECT trim(substr(rest, 1, instr(rest, ',') - 1), char(9,10,11,12,13,32,160,5760,8192,8193,8194,8195,8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288,65279)), substr(rest, instr(rest, ',') + 1) FROM roles WHERE rest <> '') SELECT 1 FROM roles WHERE part = 'owner'))
+BEGIN SELECT RAISE(ABORT, 'Cannot remove the last owner'); END;
+
+CREATE TRIGGER prevent_last_owner_demotion BEFORE UPDATE OF role, "organizationId" ON member
+WHEN EXISTS (SELECT 1 FROM organization WHERE id = OLD."organizationId")
+  AND EXISTS (WITH RECURSIVE roles(part, rest) AS (SELECT '', OLD.role || ',' UNION ALL SELECT trim(substr(rest, 1, instr(rest, ',') - 1), char(9,10,11,12,13,32,160,5760,8192,8193,8194,8195,8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288,65279)), substr(rest, instr(rest, ',') + 1) FROM roles WHERE rest <> '') SELECT 1 FROM roles WHERE part = 'owner')
+  AND (NEW."organizationId" <> OLD."organizationId" OR NOT EXISTS (WITH RECURSIVE roles(part, rest) AS (SELECT '', NEW.role || ',' UNION ALL SELECT trim(substr(rest, 1, instr(rest, ',') - 1), char(9,10,11,12,13,32,160,5760,8192,8193,8194,8195,8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288,65279)), substr(rest, instr(rest, ',') + 1) FROM roles WHERE rest <> '') SELECT 1 FROM roles WHERE part = 'owner'))
+  AND NOT EXISTS (SELECT 1 FROM member m WHERE m."organizationId" = OLD."organizationId" AND m.id <> OLD.id AND EXISTS (WITH RECURSIVE roles(part, rest) AS (SELECT '', m.role || ',' UNION ALL SELECT trim(substr(rest, 1, instr(rest, ',') - 1), char(9,10,11,12,13,32,160,5760,8192,8193,8194,8195,8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288,65279)), substr(rest, instr(rest, ',') + 1) FROM roles WHERE rest <> '') SELECT 1 FROM roles WHERE part = 'owner'))
+BEGIN SELECT RAISE(ABORT, 'Cannot remove the last owner'); END;

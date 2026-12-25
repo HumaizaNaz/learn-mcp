@@ -1,0 +1,5 @@
+AUTH_BASE_URL="http://localhost:8787"
+AUTH_READY="false"
+BETTER_AUTH_SECRET="replace-with-a-long-random-secret"
+# Optional direct local override; a direct connection does not test Hyperdrive.
+CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE="replace-with-a-local-or-test-postgres-connection-string"

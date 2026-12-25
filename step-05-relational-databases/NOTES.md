@@ -4,7 +4,7 @@ Live MCP URL: https://learn-mcp-step-05.humaiza-mcp.workers.dev/mcp
 
 This Worker uses Neon Postgres for sales and a separate Cloudflare D1 database for authentication. Step 05 users sign up independently of Step 04. The notes tools have been replaced by read-only sales tools.
 
-The Neon project has separate `step-05` and `step-05-dev` branches. Both have the four migrations applied. Fictional sales have been copied into the test company on each branch. Claude and ChatGPT testing and screenshots remain outstanding.
+Earlier setup notes record separate `step-05` and `step-05-dev` Neon branches, four migrations on each, and fictional sales copied into the test company on each branch. The deployed Worker's actual Neon project and branch have not been independently verified. Claude and ChatGPT client conversations and screenshots are available.
 
 ## Normalization walkthrough
 
@@ -32,11 +32,12 @@ erDiagram
 - On the Neon dev branch, all four migrations applied and a repeat run reported them already applied. The sample contained 12 orders.
 - In the local and live MCP Inspector, monthly revenue was returned for all 12 months of 2025. `compare_designs` reported matching revenue and identified Karachi Foods with both Hyderabad and Karachi in the original data.
 - The live Worker uses a separate `step05-auth` D1 database. Both local and remote D1 authentication migrations were applied.
-- Claude and ChatGPT connected to the live server and explained the schema and monthly sales. The correct annual revenue is 2,640.00; Claude corrected an initial arithmetic error. Screenshots are saved as `claude.png` and `chatgpt.png`.
+- The supplied Claude and ChatGPT conversations show schema explanations and all 12 monthly revenue figures. Their calculated annual total is 2,640.00; Claude corrected an initial arithmetic error. No currency was specified. Claude also reported monthly order counts and a comparison of the flat and normalized designs. Screenshots are saved as `claude.png` and `chatgpt.png`.
 
 The sample has two fictional customers and 12 orders. These numbers are specific to this project. Sales queries are scoped by company ID in application SQL; database row-level security is not established by these checks. Database connection strings and authentication secrets must never be committed.
 
 ## Remaining work
 
+- Independently verify which Neon project and branch the deployed Worker uses, without exposing its database credential.
 - Review and complete the submission checklist, including pushing the code and screenshots to the fork and tagging the completed step.
 - Practice explaining the normal forms, table relationships, historical sale price, and company isolation in your own words.

@@ -8,4 +8,4 @@ The initial Better Auth configuration uses the MCP OAuth provider, JWT signing, 
 
 The supplied client conversations show Claude creating and listing a note and listing the company owner. ChatGPT listed that same note and created another note. These conversations document the tool results; they do not independently show the sign-in flow.
 
-The project defence recording and its link are pending for this milestone before submission.
+Project defence video link: https://youtu.be/jMUwQNY-pFw

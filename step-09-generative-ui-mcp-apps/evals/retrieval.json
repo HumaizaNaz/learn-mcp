@@ -1,0 +1,95 @@
+{
+  "description": "Step 08 fixed retrieval evaluation set: 6 questions per company (5 answerable, 1 abstention).",
+  "threshold": 0.5,
+  "cases": [
+    {
+      "id": "a-discount",
+      "company": "shared",
+      "question": "Can I give a 15% discount to a new customer on their first order?",
+      "expected": { "documentId": "sales-policy", "line": 1 }
+    },
+    {
+      "id": "a-returns-unopened",
+      "company": "shared",
+      "question": "How many days does a customer have to return an unopened sealed item?",
+      "expected": { "documentId": "sales-policy", "line": 2 }
+    },
+    {
+      "id": "a-returns-opened",
+      "company": "shared",
+      "question": "What is our returns rule for opened or damaged items?",
+      "expected": { "documentId": "sales-policy", "line": 3 }
+    },
+    {
+      "id": "a-credit",
+      "company": "shared",
+      "question": "What credit terms and Net payment window do wholesale accounts get?",
+      "expected": { "documentId": "sales-policy", "line": 4 }
+    },
+    {
+      "id": "a-cold-chain",
+      "company": "shared",
+      "question": "Which days do cold-chain insulated orders ship?",
+      "expected": { "documentId": "sales-policy", "line": 5 }
+    },
+    {
+      "id": "a-abstain",
+      "company": "shared",
+      "question": "What is the office Wi-Fi password and parking garage schedule for staff?",
+      "expected": "abstain"
+    },
+    {
+      "id": "b-discount",
+      "company": "enterprise",
+      "question": "What introductory discount percentage can new customers get on a first order?",
+      "expected": { "documentId": "sales-policy", "line": 1 }
+    },
+    {
+      "id": "b-returns-opened",
+      "company": "enterprise",
+      "question": "What is the restocking fee and return window for opened boxes?",
+      "expected": { "documentId": "sales-policy", "line": 2 }
+    },
+    {
+      "id": "b-cold-replacement",
+      "company": "enterprise",
+      "question": "How fast do we replace a temperature-excursion or defective cold-chain shipment?",
+      "expected": { "documentId": "sales-policy", "line": 3 }
+    },
+    {
+      "id": "b-credit",
+      "company": "enterprise",
+      "question": "What Net payment credit terms apply when a purchase order is signed?",
+      "expected": { "documentId": "sales-policy", "line": 4 }
+    },
+    {
+      "id": "b-vaccine-shipper",
+      "company": "enterprise",
+      "question": "How long must vaccine cold-chain shippers hold temperature with digital tags?",
+      "expected": { "documentId": "sales-policy", "line": 5 }
+    },
+    {
+      "id": "b-abstain",
+      "company": "enterprise",
+      "question": "Which basketball team won the championship Finals last summer?",
+      "expected": "abstain"
+    }
+  ],
+  "productCodeProbes": [
+    {
+      "query": "SKU-CLD-01",
+      "expectedCode": "SKU-CLD-01",
+      "description": "Exact SKU lookup for insulated vaccine cooler"
+    },
+    {
+      "query": "PO-TAG-72H",
+      "expectedCode": "PO-TAG-72H",
+      "description": "Exact product code for 72-hour digital temperature logger tag"
+    },
+    {
+      "query": "BOX-MED-50",
+      "expectedCode": "BOX-MED-50",
+      "description": "Exact product code for 50-unit medical shipping carton"
+    }
+  ]
+}
